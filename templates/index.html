@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Safe Bet — Smart Slip & Risk Analyzer</title>
+    <title>Safe Bet — Match Risk Analyzer</title>
     <style>
         body {
             font-family: system-ui, -apple-system, sans-serif;
@@ -13,7 +13,7 @@
             padding: 20px;
         }
         .container {
-            max-width: 600px;
+            max-width: 640px;
             margin: 0 auto;
             background: #1e293b;
             padding: 24px;
@@ -29,10 +29,21 @@
             color: #94a3b8;
             margin-bottom: 20px;
         }
-        textarea, input {
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        label {
+            display: block;
+            font-size: 0.9rem;
+            color: #cbd5e1;
+            margin-top: 8px;
+        }
+        input, select {
             width: 100%;
-            padding: 12px;
-            margin: 8px 0 16px;
+            padding: 10px 12px;
+            margin-top: 6px;
             border-radius: 8px;
             border: 1px solid #334155;
             background: #0f172a;
@@ -42,6 +53,7 @@
         button {
             width: 100%;
             padding: 12px;
+            margin-top: 18px;
             background: #22c55e;
             color: #0f172a;
             font-weight: bold;
@@ -54,30 +66,96 @@
             background: #16a34a;
         }
         .result {
-            margin-top: 20px;
+            margin-top: 22px;
             padding: 16px;
             background: #0f172a;
             border-left: 4px solid #22c55e;
             border-radius: 8px;
+        }
+        .result ul {
+            margin: 8px 0 0;
+            padding-left: 20px;
+            color: #cbd5e1;
+        }
+        .result li {
+            margin-bottom: 6px;
+        }
+        @media (max-width: 520px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
         }
     </style>
 </head>
 <body>
     <div class="container">
         <h1>Safe Bet</h1>
-        <p class="subtitle">Filter high-risk selections and evaluate slip probability before staking.</p>
+        <p class="subtitle">Analyze match form, fixture type, and market volatility before backing a game.</p>
+
         <form method="POST">
-            <label for="odds">Enter Match Odds (comma-separated, e.g. 1.45, 1.80, 2.10):</label>
-            <input type="text" id="odds" name="odds" placeholder="1.45, 1.80, 2.10" value="{{ odds_input or '' }}" required>
-            <button type="submit">Analyze Slip</button>
+            <div class="grid">
+                <div>
+                    <label for="home_team">Home Team</label>
+                    <input type="text" id="home_team" name="home_team" placeholder="e.g. Arsenal" value="{{ form_data.home_team }}" required>
+                </div>
+                <div>
+                    <label for="away_team">Away Team</label>
+                    <input type="text" id="away_team" name="away_team" placeholder="e.g. Brighton" value="{{ form_data.away_team }}" required>
+                </div>
+            </div>
+
+            <div class="grid">
+                <div>
+                    <label for="home_form">Home Last 5 Form (W/D/L)</label>
+                    <input type="text" id="home_form" name="home_form" placeholder="WDWWL" maxlength="5" value="{{ form_data.home_form }}">
+                </div>
+                <div>
+                    <label for="away_form">Away Last 5 Form (W/D/L)</label>
+                    <input type="text" id="away_form" name="away_form" placeholder="LDLLW" maxlength="5" value="{{ form_data.away_form }}">
+                </div>
+            </div>
+
+            <label for="market">Target Market</label>
+            <select id="market" name="market">
+                {% for m in ["Double Chance (1X / X2)", "Over/Under Goals", "1X2 Straight Win", "10-Min Draw / Early Market"] %}
+                <option value="{{ m }}" {% if form_data.market == m %}selected{% endif %}>{{ m }}</option>
+                {% endfor %}
+            </select>
+
+            <div class="grid">
+                <div>
+                    <label for="match_type">Match Type</label>
+                    <select id="match_type" name="match_type">
+                        {% for t in ["League", "Cup / Knockout", "Derby / Rivalry"] %}
+                        <option value="{{ t }}" {% if form_data.match_type == t %}selected{% endif %}>{{ t }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label for="early_draw_risk">Early / Volatility Risk</label>
+                    <select id="early_draw_risk" name="early_draw_risk">
+                        {% for r in ["Low", "Medium", "High"] %}
+                        <option value="{{ r }}" {% if form_data.early_draw_risk == r %}selected{% endif %}>{{ r }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <button type="submit">Analyze Match</button>
         </form>
 
         {% if result %}
         <div class="result">
-            <h3>Safe Bet Analysis</h3>
-            <p><strong>Total Odds:</strong> {{ result.total_odds }}</p>
-            <p><strong>Implied Win Probability:</strong> {{ result.probability }}%</p>
-            <p><strong>Risk Rating:</strong> {{ result.risk }}</p>
+            <h3>{{ result.fixture }}</h3>
+            <p><strong>Market:</strong> {{ result.market }}</p>
+            <p><strong>Safety Score:</strong> {{ result.score }} / 100</p>
+            <p><strong>Verdict:</strong> {{ result.verdict }}</p>
+            <strong>Match Notes & Risk Flags:</strong>
+            <ul>
+                {% for flag in result.flags %}
+                <li>{{ flag }}</li>
+                {% endfor %}
+            </ul>
         </div>
         {% endif %}
     </div>
