@@ -1,91 +1,85 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Betting Code Analyzer</title>
-  <style>
-    body { font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; max-width: 800px; margin: 40px auto; padding: 0 20px; }
-    .card { background: #1e293b; padding: 24px; border-radius: 12px; margin-bottom: 24px; }
-    h1, h2 { margin-top: 0; }
-    .row { display: flex; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
-    input { background: #0f172a; border: 1px solid #334155; color: #fff; padding: 10px; border-radius: 6px; flex: 1; min-width: 120px; }
-    button { background: #22c55e; color: #052e16; font-weight: bold; border: none; padding: 10px 16px; border-radius: 6px; cursor: pointer; }
-    button.secondary { background: #334155; color: #f8fafc; }
-    .error { background: #7f1d1d; padding: 12px; border-radius: 6px; margin-bottom: 16px; }
-    .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin: 16px 0; }
-    .stat { background: #0f172a; padding: 14px; border-radius: 8px; }
-    .stat small { color: #94a3b8; display: block; }
-    .stat strong { font-size: 1.25rem; }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Safe Bet — Smart Slip & Risk Analyzer</title>
+    <style>
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            background: #0f172a;
+            color: #f8fafc;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: #1e293b;
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+        }
+        h1 {
+            margin-top: 0;
+            color: #22c55e;
+            font-size: 1.8rem;
+        }
+        .subtitle {
+            color: #94a3b8;
+            margin-bottom: 20px;
+        }
+        textarea, input {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0 16px;
+            border-radius: 8px;
+            border: 1px solid #334155;
+            background: #0f172a;
+            color: #f8fafc;
+            box-sizing: border-box;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #22c55e;
+            color: #0f172a;
+            font-weight: bold;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+        button:hover {
+            background: #16a34a;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 16px;
+            background: #0f172a;
+            border-left: 4px solid #22c55e;
+            border-radius: 8px;
+        }
+    </style>
 </head>
 <body>
-  <div class="card">
-    <h1>Betting Code Analyzer</h1>
-    {% if error %}<div class="error">{{ error }}</div>{% endif %}
+    <div class="container">
+        <h1>Safe Bet</h1>
+        <p class="subtitle">Filter high-risk selections and evaluate slip probability before staking.</p>
+        <form method="POST">
+            <label for="odds">Enter Match Odds (comma-separated, e.g. 1.45, 1.80, 2.10):</label>
+            <input type="text" id="odds" name="odds" placeholder="1.45, 1.80, 2.10" value="{{ odds_input or '' }}" required>
+            <button type="submit">Analyze Slip</button>
+        </form>
 
-    <form method="POST">
-      <div class="row">
-        <input type="text" name="code" placeholder="Booking Code (e.g. BK-9482)" />
-        <input type="number" step="0.01" name="stake" placeholder="Stake (e.g. 1000)" required />
-        <input type="number" step="0.1" name="bonus" placeholder="Acca Bonus % (e.g. 5)" value="0" />
-      </div>
-
-      <h3>Selections</h3>
-      <div id="legs-container">
-        <div class="row">
-          <input type="text" name="match[]" placeholder="Match (e.g. Arsenal vs Chelsea)" required />
-          <input type="text" name="market[]" placeholder="Market (e.g. Home Win)" />
-          <input type="number" step="0.01" name="odds[]" placeholder="Odds (e.g. 1.85)" required />
-          <input type="number" step="0.1" name="est_prob[]" placeholder="Est. Win % (Optional)" />
+        {% if result %}
+        <div class="result">
+            <h3>Safe Bet Analysis</h3>
+            <p><strong>Total Odds:</strong> {{ result.total_odds }}</p>
+            <p><strong>Implied Win Probability:</strong> {{ result.probability }}%</p>
+            <p><strong>Risk Rating:</strong> {{ result.risk }}</p>
         </div>
-      </div>
-
-      <div class="row" style="margin-top: 16px;">
-        <button type="button" class="secondary" onclick="addLeg()">+ Add Selection</button>
-        <button type="submit">Analyze Slip</button>
-      </div>
-    </form>
-  </div>
-
-  {% if report %}
-  <div class="card">
-    <h2>Report: {{ report.code }} ({{ report.num_legs }} Legs)</h2>
-    <div class="stat-grid">
-      <div class="stat"><small>Effective Odds</small><strong>{{ report.effective_odds }}x</strong></div>
-      <div class="stat"><small>Potential Return</small><strong>{{ report.potential_return }}</strong></div>
-      <div class="stat"><small>Bookmaker Hit Prob</small><strong>{{ report.implied_hit_prob }}%</strong></div>
-      {% if report.ev_amount is not none %}
-      <div class="stat"><small>Expected Value (EV)</small><strong>{{ "%+.2f"|format(report.ev_amount) }}</strong></div>
-      {% endif %}
+        {% endif %}
     </div>
-
-    <h3>Leg Breakdown</h3>
-    <ul>
-      {% for leg in report.legs %}
-      <li>
-        <strong>{{ leg.match }}</strong> — {{ leg.market }} @ {{ leg.odds }}
-        (Implied: {{ leg.implied_prob }}%
-        {% if leg.edge_pct is not none %} | Edge: {{ "%+.1f"|format(leg.edge_pct) }}%{% endif %})
-      </li>
-      {% endfor %}
-    </ul>
-  </div>
-  {% endif %}
-
-  <script>
-    function addLeg() {
-      const container = document.getElementById("legs-container");
-      const row = document.createElement("div");
-      row.className = "row";
-      row.innerHTML = `
-        <input type="text" name="match[]" placeholder="Match" required />
-        <input type="text" name="market[]" placeholder="Market" />
-        <input type="number" step="0.01" name="odds[]" placeholder="Odds" required />
-        <input type="number" step="0.1" name="est_prob[]" placeholder="Est. Win % (Optional)" />
-      `;
-      container.appendChild(row);
-    }
-  </script>
 </body>
 </html>
