@@ -3,161 +3,133 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Safe Bet — Match Risk Analyzer</title>
+    <title>Safe Bet — Deep Match Analyzer</title>
     <style>
-        body {
-            font-family: system-ui, -apple-system, sans-serif;
-            background: #0f172a;
-            color: #f8fafc;
-            margin: 0;
-            padding: 20px;
-        }
-        .container {
-            max-width: 640px;
-            margin: 0 auto;
-            background: #1e293b;
-            padding: 24px;
-            border-radius: 12px;
-            box-shadow: 0 4px 20px rgba(0,0,0,0.4);
-        }
-        h1 {
-            margin-top: 0;
-            color: #22c55e;
-            font-size: 1.8rem;
-        }
-        .subtitle {
-            color: #94a3b8;
-            margin-bottom: 20px;
-        }
-        .grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 12px;
-        }
-        label {
-            display: block;
-            font-size: 0.9rem;
-            color: #cbd5e1;
-            margin-top: 8px;
-        }
-        input, select {
-            width: 100%;
-            padding: 10px 12px;
-            margin-top: 6px;
-            border-radius: 8px;
-            border: 1px solid #334155;
-            background: #0f172a;
-            color: #f8fafc;
-            box-sizing: border-box;
-        }
-        button {
-            width: 100%;
-            padding: 12px;
-            margin-top: 18px;
-            background: #22c55e;
-            color: #0f172a;
-            font-weight: bold;
-            border: none;
-            border-radius: 8px;
-            cursor: pointer;
-            font-size: 1rem;
-        }
-        button:hover {
-            background: #16a34a;
-        }
-        .result {
-            margin-top: 22px;
-            padding: 16px;
-            background: #0f172a;
-            border-left: 4px solid #22c55e;
-            border-radius: 8px;
-        }
-        .result ul {
-            margin: 8px 0 0;
-            padding-left: 20px;
-            color: #cbd5e1;
-        }
-        .result li {
-            margin-bottom: 6px;
-        }
-        @media (max-width: 520px) {
-            .grid {
-                grid-template-columns: 1fr;
-            }
-        }
+        body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 18px; }
+        .wrap { max-width: 720px; margin: 0 auto; }
+        nav { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+        nav a { text-decoration: none; color: #cbd5e1; background: #1e293b; padding: 8px 14px; border-radius: 8px; font-size: 0.9rem; border: 1px solid #334155; }
+        nav a.active { background: #22c55e; color: #0f172a; font-weight: 700; border-color: #22c55e; }
+        .card { background: #1e293b; padding: 22px; border-radius: 12px; border: 1px solid #334155; }
+        h1 { margin: 0 0 6px; color: #22c55e; font-size: 1.7rem; }
+        .sub { color: #94a3b8; margin: 0 0 18px; font-size: 0.95rem; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        label { display: block; margin-top: 10px; font-size: 0.88rem; color: #cbd5e1; }
+        input, select { width: 100%; padding: 10px 12px; margin-top: 6px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #f8fafc; box-sizing: border-box; }
+        details { margin-top: 12px; color: #94a3b8; font-size: 0.88rem; }
+        summary { cursor: pointer; color: #cbd5e1; }
+        button { width: 100%; padding: 12px; margin-top: 18px; background: #22c55e; color: #0f172a; font-weight: 700; border: none; border-radius: 8px; cursor: pointer; font-size: 1rem; }
+        .pick-box { margin-top: 20px; padding: 16px; background: #0f172a; border-left: 4px solid #22c55e; border-radius: 8px; }
+        .pick-badge { color: #4ade80; font-weight: 700; font-size: 1.05rem; margin: 6px 0; }
+        .meta { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0; font-size: 0.88rem; color: #cbd5e1; }
+        .meta div { background: #1e293b; padding: 10px; border-radius: 8px; border: 1px solid #334155; }
+        ul { margin: 8px 0 0; padding-left: 20px; color: #cbd5e1; }
+        li { margin-bottom: 6px; }
+        .link-btn { display: inline-block; margin-top: 12px; color: #4ade80; text-decoration: none; font-size: 0.9rem; font-weight: 600; }
+        @media (max-width: 540px) { .grid, .meta { grid-template-columns: 1fr; } }
     </style>
 </head>
 <body>
-    <div class="container">
-        <h1>Safe Bet</h1>
-        <p class="subtitle">Analyze match form, fixture type, and market volatility before backing a game.</p>
+    <div class="wrap">
+        <nav>
+            <a href="/" class="{% if page == 'analyzer' %}active{% endif %}">Analyzer</a>
+            <a href="/safest-pick" class="{% if page == 'pick' %}active{% endif %}">Safest Pick</a>
+            <a href="/watchlist" class="{% if page == 'watchlist' %}active{% endif %}">Watchlist</a>
+        </nav>
 
-        <form method="POST">
-            <div class="grid">
-                <div>
-                    <label for="home_team">Home Team</label>
-                    <input type="text" id="home_team" name="home_team" placeholder="e.g. Arsenal" value="{{ form_data.home_team }}" required>
+        <div class="card">
+            <h1>Safe Bet</h1>
+            <p class="sub">Enter both clubs to analyze form, goals, league context, fixtures, and squad/injury risk automatically.</p>
+
+            <form method="POST">
+                <div class="grid">
+                    <div>
+                        <label for="home_team">Home Club</label>
+                        <input type="text" id="home_team" name="home_team" value="{{ form_data.home_team }}" placeholder="e.g. Arsenal" required>
+                    </div>
+                    <div>
+                        <label for="away_team">Away Club</label>
+                        <input type="text" id="away_team" name="away_team" value="{{ form_data.away_team }}" placeholder="e.g. Chelsea" required>
+                    </div>
                 </div>
-                <div>
-                    <label for="away_team">Away Team</label>
-                    <input type="text" id="away_team" name="away_team" placeholder="e.g. Brighton" value="{{ form_data.away_team }}" required>
+
+                <div class="grid">
+                    <div>
+                        <label for="match_type">Match Context</label>
+                        <select id="match_type" name="match_type">
+                            {% for t in ["League", "Cup / Knockout", "Derby / Rivalry"] %}
+                            <option value="{{ t }}" {% if form_data.match_type == t %}selected{% endif %}>{{ t }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div>
+                        <label for="volatility">Volatility Risk</label>
+                        <select id="volatility" name="volatility">
+                            {% for v in ["Low", "Medium", "High"] %}
+                            <option value="{{ v }}" {% if form_data.volatility == v %}selected{% endif %}>{{ v }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
                 </div>
+
+                <details>
+                    <summary>Optional: Injuries, Key Absences & Form Overrides</summary>
+                    <div class="grid">
+                        <div>
+                            <label for="home_injuries">Home Injuries / Absences</label>
+                            <input type="text" id="home_injuries" name="home_injuries" value="{{ form_data.home_injuries }}" placeholder="e.g. Key striker out">
+                        </div>
+                        <div>
+                            <label for="away_injuries">Away Injuries / Absences</label>
+                            <input type="text" id="away_injuries" name="away_injuries" value="{{ form_data.away_injuries }}" placeholder="e.g. Starting CB suspended">
+                        </div>
+                    </div>
+                    <div class="grid">
+                        <div>
+                            <label for="home_form">Home Form Override (W/D/L)</label>
+                            <input type="text" id="home_form" name="home_form" value="{{ form_data.home_form }}" maxlength="5" placeholder="Auto">
+                        </div>
+                        <div>
+                            <label for="away_form">Away Form Override (W/D/L)</label>
+                            <input type="text" id="away_form" name="away_form" value="{{ form_data.away_form }}" maxlength="5" placeholder="Auto">
+                        </div>
+                    </div>
+                </details>
+
+                <button type="submit">Run Full Match Analysis</button>
+            </form>
+
+            {% if result %}
+            <div class="pick-box">
+                <h3>{{ result.fixture }}</h3>
+                <p style="margin:4px 0;color:#94a3b8;font-size:0.88rem;">{{ result.league }} · {{ result.venue }}</p>
+                <div class="pick-badge">Safest Pick: {{ result.safest_pick }}</div>
+                <p><strong>Why this pick:</strong> {{ result.pick_reason }}</p>
+                <p><strong>Safety Score:</strong> {{ result.score }} / 100 — {{ result.verdict }}</p>
+
+                <div class="meta">
+                    <div>
+                        <strong>{{ result.home_team }}</strong><br>
+                        Form: {{ result.home_form }} ({{ result.home_stats }})<br>
+                        Next: {{ result.home_next[0] if result.home_next else "N/A" }}
+                    </div>
+                    <div>
+                        <strong>{{ result.away_team }}</strong><br>
+                        Form: {{ result.away_form }} ({{ result.away_stats }})<br>
+                        Next: {{ result.away_next[0] if result.away_next else "N/A" }}
+                    </div>
+                </div>
+
+                <strong>Match & Squad Notes:</strong>
+                <ul>
+                    {% for flag in result.flags %}
+                    <li>{{ flag }}</li>
+                    {% endfor %}
+                </ul>
+                <a class="link-btn" href="/safest-pick">View Full Breakdown Page →</a>
             </div>
-
-            <div class="grid">
-                <div>
-                    <label for="home_form">Home Last 5 Form (W/D/L)</label>
-                    <input type="text" id="home_form" name="home_form" placeholder="WDWWL" maxlength="5" value="{{ form_data.home_form }}">
-                </div>
-                <div>
-                    <label for="away_form">Away Last 5 Form (W/D/L)</label>
-                    <input type="text" id="away_form" name="away_form" placeholder="LDLLW" maxlength="5" value="{{ form_data.away_form }}">
-                </div>
-            </div>
-
-            <label for="market">Target Market</label>
-            <select id="market" name="market">
-                {% for m in ["Double Chance (1X / X2)", "Over/Under Goals", "1X2 Straight Win", "10-Min Draw / Early Market"] %}
-                <option value="{{ m }}" {% if form_data.market == m %}selected{% endif %}>{{ m }}</option>
-                {% endfor %}
-            </select>
-
-            <div class="grid">
-                <div>
-                    <label for="match_type">Match Type</label>
-                    <select id="match_type" name="match_type">
-                        {% for t in ["League", "Cup / Knockout", "Derby / Rivalry"] %}
-                        <option value="{{ t }}" {% if form_data.match_type == t %}selected{% endif %}>{{ t }}</option>
-                        {% endfor %}
-                    </select>
-                </div>
-                <div>
-                    <label for="early_draw_risk">Early / Volatility Risk</label>
-                    <select id="early_draw_risk" name="early_draw_risk">
-                        {% for r in ["Low", "Medium", "High"] %}
-                        <option value="{{ r }}" {% if form_data.early_draw_risk == r %}selected{% endif %}>{{ r }}</option>
-                        {% endfor %}
-                    </select>
-                </div>
-            </div>
-
-            <button type="submit">Analyze Match</button>
-        </form>
-
-        {% if result %}
-        <div class="result">
-            <h3>{{ result.fixture }}</h3>
-            <p><strong>Market:</strong> {{ result.market }}</p>
-            <p><strong>Safety Score:</strong> {{ result.score }} / 100</p>
-            <p><strong>Verdict:</strong> {{ result.verdict }}</p>
-            <strong>Match Notes & Risk Flags:</strong>
-            <ul>
-                {% for flag in result.flags %}
-                <li>{{ flag }}</li>
-                {% endfor %}
-            </ul>
+            {% endif %}
         </div>
-        {% endif %}
     </div>
 </body>
 </html>

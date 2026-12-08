@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Safe Bet — Safest Pick</title>
+    <style>
+        body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 18px; }
+        .wrap { max-width: 720px; margin: 0 auto; }
+        nav { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+        nav a { text-decoration: none; color: #cbd5e1; background: #1e293b; padding: 8px 14px; border-radius: 8px; font-size: 0.9rem; border: 1px solid #334155; }
+        nav a.active { background: #22c55e; color: #0f172a; font-weight: 700; border-color: #22c55e; }
+        .card { background: #1e293b; padding: 22px; border-radius: 12px; border: 1px solid #334155; }
+        h1 { margin: 0 0 8px; color: #22c55e; font-size: 1.6rem; }
+        .pick-hero { background: #0f172a; border: 1px solid #22c55e; padding: 16px; border-radius: 10px; margin: 14px 0; }
+        .pick-title { color: #4ade80; font-size: 1.15rem; font-weight: 700; margin-bottom: 6px; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 12px 0; }
+        .box { background: #0f172a; padding: 12px; border-radius: 8px; border: 1px solid #334155; }
+        p, li { color: #cbd5e1; font-size: 0.92rem; }
+        .btn { display: inline-block; margin-top: 12px; padding: 10px 14px; background: #22c55e; color: #0f172a; text-decoration: none; border-radius: 8px; font-weight: 700; }
+        @media (max-width: 540px) { .grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div class="wrap">
+        <nav>
+            <a href="/" class="{% if page == 'analyzer' %}active{% endif %}">Analyzer</a>
+            <a href="/safest-pick" class="{% if page == 'pick' %}active{% endif %}">Safest Pick</a>
+            <a href="/watchlist" class="{% if page == 'watchlist' %}active{% endif %}">Watchlist</a>
+        </nav>
+
+        <div class="card">
+            <h1>Safest Pick & Match Dossier</h1>
+            {% if result %}
+            <p><strong>Fixture:</strong> {{ result.fixture }} · <strong>League:</strong> {{ result.league }}</p>
+            <p><strong>Venue:</strong> {{ result.venue }} · <strong>Context:</strong> {{ result.match_type }} ({{ result.volatility }} Volatility)</p>
+
+            <div class="pick-hero">
+                <div class="pick-title">{{ result.safest_pick }}</div>
+                <p style="margin: 0;">{{ result.pick_reason }}</p>
+            </div>
+
+            <div class="grid">
+                <div class="box">
+                    <strong>{{ result.home_team }}</strong>
+                    <p>Form: {{ result.home_form }} ({{ result.home_stats }})</p>
+                    <p>Injuries/Flags: {{ result.home_injuries|join(", ") if result.home_injuries else "None flagged" }}</p>
+                    <p>Upcoming: {{ result.home_next|join(" | ") if result.home_next else "N/A" }}</p>
+                </div>
+                <div class="box">
+                    <strong>{{ result.away_team }}</strong>
+                    <p>Form: {{ result.away_form }} ({{ result.away_stats }})</p>
+                    <p>Injuries/Flags: {{ result.away_injuries|join(", ") if result.away_injuries else "None flagged" }}</p>
+                    <p>Upcoming: {{ result.away_next|join(" | ") if result.away_next else "N/A" }}</p>
+                </div>
+            </div>
+
+            <p><strong>Safety Score:</strong> {{ result.score }} / 100 ({{ result.verdict }})</p>
+            <ul>
+                {% for flag in result.flags %}
+                <li>{{ flag }}</li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <p>No match analyzed yet. Run a fixture check on the Analyzer tab first.</p>
+            {% endif %}
+            <a class="btn" href="/">Analyze Another Match</a>
+        </div>
+    </div>
+</body>
+</html>
